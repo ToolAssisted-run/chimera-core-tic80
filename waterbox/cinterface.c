@@ -52,10 +52,15 @@ static char g_lastError[256]; /* the cart's last error, said once */
 /* ---- the picture -------------------------------------------------------
  * TIC-80's picture is 256x144: its 240x136 screen and a border around it,
  * which carts draw on too. The Picture setting shows all of it, or the
- * screen alone. */
+ * screen alone.
+ * The picture handed out and the drawing switch are in no savestate: a Turbo
+ * seek runs frames without drawing them, and a state stored on the way must
+ * be the same bytes as one stored after the same frames drawn. Every frame
+ * drawn makes the whole picture again from TIC-80's screen, which is in the
+ * state, and nothing reads the picture back. */
 ECL_INVISIBLE static uint32_t g_picture[TIC80_FULLWIDTH * TIC80_FULLHEIGHT];
 static int g_full = 1;
-static int g_render = 1;
+ECL_INVISIBLE static int g_render = 1;
 static int g_drawCursor = 1;
 
 /* ---- the sound ---------------------------------------------------------- */

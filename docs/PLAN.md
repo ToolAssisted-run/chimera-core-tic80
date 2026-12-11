@@ -202,3 +202,23 @@ four keys at once, and with more held it sees the four with the lowest codes,
 as before, so a project replays as it did. The gate checks each key against
 its code. Measured: gate 41 of 41 (with the core sending list places instead
 of codes, 3 failed); frontend 3 of 3.
+
+## 2026-12-11: the drawing switch is in no state (Chimera's turbo states check)
+
+Chimera's Turbo seek runs frames without drawing them
+(`SetRenderingEnabled(0)`) and stores states on the way. The picture handed
+out (`g_picture`) was already in no state, but the drawing switch
+(`g_render`) was in memory a state holds, so a state stored on such a frame
+held the switch turned off, while one stored on the same frame played
+normally held it on. The machine was the same, but the states were not the
+same bytes, and TAStudio's state history check reported them as bad. The
+switch is now `ECL_INVISIBLE` too. TIC-80 draws its own screen (in the state)
+on every frame, drawn or not; the switch only says whether the core copies it
+into the picture handed out, and nothing reads that picture back. A state
+stays 1,059,360 bytes (at frame 200 of the test cart's project).
+
+The owner decided that every core's test script runs Chimera's check for
+this (user-decided, 2026-12-10): `engine:turbo-states` plays the test cart's
+project and compares the states at frames 100, 200 and 300 stored drawn and
+not drawn (`chimera-run --check-turbo-states`, under a second). Before the
+change it failed and named `g_render`.
